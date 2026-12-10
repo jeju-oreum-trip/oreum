@@ -193,7 +193,7 @@ function onPos(pos){if(paused)return;const c=pos.coords,p=[c.longitude,c.latitud
  try{localStorage.setItem(KEY,JSON.stringify({o:cur,pts:pts.map(a=>[a[0],a[1],a.t])}))}catch(e){}
  let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);
  map.getSource('route').setData({type:'Feature',geometry:{type:'LineString',coordinates:pts.length>1?pts:[p,p]}});
- $('hd').textContent=(d/1000).toFixed(2);window.__kdetailSync&&window.__kdetailSync();const a=alts[alts.length-1];$('he').textContent=a==null?'-':Math.round(a);
+ $('hd').textContent=(d/1000).toFixed(2);const a=alts[alts.length-1];$('he').textContent=a==null?'-':Math.round(a);
  let up=0;for(let i=1;i<alts.length;i++)if(alts[i]-alts[i-1]>0.8)up+=alts[i]-alts[i-1];$('hu').textContent=Math.round(up);
  map.easeTo({center:p,zoom:16.3,pitch:50,duration:900});msg((OREUMS[cur].parcel?'📌 지번 중심 근사 위치 · 정상 알림 없음 · 기록 중 · 점 ':'기록 중 · 점 ')+pts.length+'개');
  if(!summit){const o=OREUMS[cur];if(!o.parcel&&!o.noLoc&&((o.g==='v'&&!o.tid)||o.surveyed)&&hav(p,[o.lon,o.lat])<90){summit=true;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}banner('🎉 정상 도착! '+o.n+' · '+$('ht').textContent);}}}
@@ -455,6 +455,7 @@ function render(){if($('home')&&!$('home').classList.contains('hide'))return;con
  s.querySelector('.x').onclick=hide;s.classList.remove('hide')}
 let tm=null;function sched(){clearTimeout(tm);tm=setTimeout(render,350)}
 new MutationObserver(sched).observe($('sub'),{childList:true,characterData:true,subtree:true});
+if($('hd'))new MutationObserver(sched).observe($('hd'),{childList:true,characterData:true,subtree:true});
 $('start').addEventListener('click',hide);
 $('backHome').addEventListener('click',hide);
 })()</script>
