@@ -126,8 +126,8 @@ function makeSample(o){const pts=[],N=240,mlat=111320,mlon=111320*Math.cos(o.lat
 function resample(pts,N=300){const c=[0];for(let i=1;i<pts.length;i++)c.push(c[i-1]+hav(pts[i-1],pts[i]));const T=c[c.length-1];if(T<5)return null;
  const out=[];let j=1;for(let k=0;k<=N;k++){const d=T*k/N;while(j<pts.length-1&&c[j]<d)j++;const t=(d-c[j-1])/Math.max(1e-6,c[j]-c[j-1]);out.push([pts[j-1][0]+(pts[j][0]-pts[j-1][0])*t,pts[j-1][1]+(pts[j][1]-pts[j-1][1])*t]);}return out;}
 function setTrack(pts,sample,label){track=pts;isSample=sample;cum=[0];for(let k=1;k<track.length;k++)cum.push(cum[k-1]+hav(track[k-1],track[k]));total=cum[cum.length-1];
- elev=[];const myT=track,evP=Promise.all(track.map((t,k)=>elevAt(t[0],t[1]).then(v=>elev[k]=v)));evP.then(()=>{if(track===myT&&mode==='idle')draw(1)});
- $('sub').textContent=sample?(label?'시험판 · '+label+' · 내 기록 아님':'시험판 · 샘플 경로(가짜)'):'내 기록 · '+(total/1000).toFixed(2)+'km';$('sample').classList.toggle('hide',sample);{const nl=sample&&OREUMS[cur]&&(OREUMS[cur].noLoc||OREUMS[cur].parcel);$('play').disabled=$('rec').disabled=!!nl}draw(1);cam=null;}
+ elev=[];const myT=track,evP=Promise.all(track.map((t,k)=>elevAt(t[0],t[1]).then(v=>elev[k]=v)));evP.then(()=>{if(track===myT&&mode==='idle'){draw(1);$('hp').textContent='';$('bi').style.width='0%'}});
+ $('sub').textContent=sample?(label?'시험판 · '+label+' · 내 기록 아님':'시험판 · 샘플 경로(가짜)'):'내 기록 · '+(total/1000).toFixed(2)+'km';$('sample').classList.toggle('hide',sample);{const nl=sample&&OREUMS[cur]&&(OREUMS[cur].noLoc||OREUMS[cur].parcel);$('play').disabled=$('rec').disabled=!!nl}draw(1);$('hp').textContent='';$('bi').style.width='0%';cam=null;}
 async function setOreum(i){officialGeometry=null;cur=+i;const o=OREUMS[cur];$('hn').textContent=closedTrail()?'시험림길 · 통제':(o.displayName||FN(o));$('hn').style.fontSize=(closedTrail()||o.displayName)?'16px':'';const mapView=!!(closedTrail()||o.official);$('app').classList.toggle('map-view',mapView);map.setTerrain(mapView?null:{source:'dem',exaggeration:1.6});map.resize();$('start').disabled=!!closedTrail();$('start').textContent=closedTrail()?'⛔ 입산 통제':(o.parcel?'📍 자유 걷기(GPS만)':'📍 걷기 시작');photos=[];if(o.g==='x'){o.lat=33.38;o.lon=126.55;o.noLoc=1}
 if(closedTrail()){setMapOnly(o,1);$('sub').textContent='⛔ 입산 통제 · 2026-11-01 ~ 2027-05-15';map.jumpTo({center:[o.lon,o.lat],zoom:13,pitch:0,bearing:0});msg('⛔ 2027-05-15까지 전면 통제. 해제 확인 후 이용하세요.<br><a href="'+closedTrail().source+'" target="_blank" rel="noopener noreferrer" style="color:#ffd16c;text-decoration:underline">한라산둘레길 공식 통제 공지 보기 ↗</a>');window.__kdetailSync&&window.__kdetailSync();return}
 if(o.official){const f=OFFICIAL[o.official];setMapOnly(o,0);officialGeometry=f.geometry;map.getSource('route').setData({type:'Feature',geometry:officialGeometry});const lines=officialGeometry.type==='LineString'?[officialGeometry.coordinates]:officialGeometry.coordinates;const b=new maplibregl.LngLatBounds();lines.forEach(a=>a.forEach(q=>b.extend(q)));requestAnimationFrame(()=>{if(cur!==+i||officialGeometry!==f.geometry)return;map.stop();map.resize();map.fitBounds(b,{padding:{top:50,bottom:50,left:40,right:40},pitch:0,bearing:0,duration:0});window.__kdetailSync&&window.__kdetailSync()});$('sub').textContent=(f.publisher||'서귀포시')+' 공식 원본 · '+f.parts+'개 구간 · 개방 미확인';$('hd').textContent='-';$('he').textContent='-';$('hu').textContent='-';onote((f.publisher?'원본 구간 경계 보존 · 3D 꺼짐(진행 순서 미검증). ':'공식 원본 선형 · 현재 개방·우회 여부 미확인. ')+(f.note?f.note+' ':'')+'현장 안내를 따르세요. <a href="'+f.source+'" target="_blank" rel="noopener noreferrer">공식 자료 ↗</a>'+(f.statusUrl?' · <a href="'+f.statusUrl+'" target="_blank" rel="noopener noreferrer">한라산 실시간 탐방 현황 ↗</a>':''));window.__kdetailSync&&window.__kdetailSync();return}
@@ -205,7 +205,7 @@ $('start').onclick=async()=>{if(closedTrail()){return;}if(!navigator.geolocation
  watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});msg((_o.parcel?'📌 지번 중심은 목적지가 아니에요. 정상 알림 없이 GPS만 기록해요. ':'')+'GPS 찾는 중… 화면을 켜 두세요');};
 $('pauseB').onclick=()=>{if(mode!=='rec')return;paused=!paused;if(paused){pauseStart=Date.now();$('pauseB').textContent='▶ 계속 걷기';msg('일시정지 중이에요')}else{pauseT+=Date.now()-pauseStart;$('pauseB').textContent='⏸ 일시정지';msg('다시 기록해요')}};
 $('snap').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);snapPts.push({f,d});e.target.value='';msg('사진 저장됨 📷 ('+snapPts.length+'장)');};
-$('stop').onclick=async()=>{if(!window.confirm('걷기를 끝낼까요? 기록이 저장돼요'))return;paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
+$('stop').onclick=async()=>{const bb=$('stop');if(bb.dataset.arm!=='1'){bb.dataset.arm='1';const oldT=bb.textContent;bb.textContent='❗ 정말 끝낼까요? 한 번 더';setTimeout(()=>{if(bb.dataset.arm==='1'){bb.dataset.arm='';bb.textContent=oldT}},8000);return}bb.dataset.arm='';bb.textContent='■ 끝내기';paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
  map.getSource('me').setData({type:'FeatureCollection',features:[]});setMode('idle');
  const r=pts.length>=3&&resample(pts);
  if(!r){msg('기록이 너무 짧아요. 조금 더 걸은 뒤 끝내 주세요 (샘플 경로로 돌아갑니다)');snapPts=[];setOreum(cur);return;}
@@ -277,14 +277,15 @@ function showGroup(rgn){selectedRegion=rgn;clr();$('hbot').style.display='none';
  const a=rgn?(g[rgn]||[]):all;
  $('hs').textContent=(rgn?rgn:'제주 전체')+' '+a.length+'곳 · '+(cat==='forest'?'위치만 표시 · 경로 자료 미확보':'지도의 표시를 누르면 코스가 열려요');
  const mini=a.length>60;
+ if(mini)$('hs').textContent=(rgn?rgn:'제주 전체')+' '+a.length+'곳 · 아래에서 지역을 고르면 지도에 표시돼요';
  const b=new maplibregl.LngLatBounds();
- a.forEach(x=>{const e=document.createElement('div');e.className='pb'+(mini?' mini':'');e.style.setProperty('--c',COL[x.o.c||'오름']||'#fff');if(!x.o.h)e.style.opacity=.6;e.textContent=(x.o.h?(x.o.g==='v'?'✅ ':x.o.auto?'△ 자동연결 ':'△ '):(x.o.parcel?'📌 ':x.o.g==='x'?'📍 ':'🗺 '))+(x.o.a?x.o.n+' ('+x.o.a+')':x.o.n.replace(/ \([^)]*\)$/,''));e.onclick=ev=>{ev.stopPropagation();pick(x.i)};mk.push(new maplibregl.Marker({element:e}).setLngLat([x.o.lon,x.o.lat]).addTo(hm));b.extend([x.o.lon,x.o.lat])});
+ if(!mini)a.forEach(x=>{const e=document.createElement('div');e.className='pb'+(mini?' mini':'');e.style.setProperty('--c',COL[x.o.c||'오름']||'#fff');if(!x.o.h)e.style.opacity=.6;e.textContent=(x.o.h?(x.o.g==='v'?'✅ ':x.o.auto?'△ 자동연결 ':'△ '):(x.o.parcel?'📌 ':x.o.g==='x'?'📍 ':'🗺 '))+(x.o.a?x.o.n+' ('+x.o.a+')':x.o.n.replace(/ \([^)]*\)$/,''));e.onclick=ev=>{ev.stopPropagation();pick(x.i)};mk.push(new maplibregl.Marker({element:e}).setLngLat([x.o.lon,x.o.lat]).addTo(hm));b.extend([x.o.lon,x.o.lat])});
  const hc=$('hcat');hc.innerHTML='';hc.classList.remove('hide');hc.classList.add('strip');hc.style.gridTemplateColumns='';$('hrec').classList.add('hide');
  const chip=(t,n,on,fn)=>{const c=document.createElement('button');c.className='sc'+(on?' on':'');c.textContent=t+' '+n;c.onclick=fn;hc.appendChild(c)};
  chip('전체',all.length,!rgn,()=>showGroup(null));
  Object.keys(g).sort().forEach(k=>chip(k,g[k].length,rgn===k,()=>showGroup(k)));
  const onc=hc.querySelector('.sc.on');if(onc)hc.scrollLeft=Math.max(0,onc.offsetLeft-60);
- if(a.length)hm.fitBounds(b,{padding:{top:130,bottom:130,left:30,right:30},maxZoom:rgn?13.5:10.2,duration:600});window.__khomeSync&&window.__khomeSync()}
+ if(a.length&&!mini)hm.fitBounds(b,{padding:{top:130,bottom:130,left:30,right:30},maxZoom:rgn?13.5:10.2,duration:600});window.__khomeSync&&window.__khomeSync()}
 function pick(i){if(mode!=='idle')return;stop();setOreum(i);pickName();$('home').classList.add('hide')}
 function init(){window.__hm=hm=new maplibregl.Map({container:"hmap",center:[126.55,33.39],zoom:8.2,attributionControl:false,style:{version:8,sources:{s:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18},v:{type:'raster',tiles:['https://api.vworld.kr/req/wmts/1.0.0/3577F5B4-413B-42AB-A133-7B4341D5607E/Satellite/{z}/{y}/{x}.jpeg'],tileSize:256,maxzoom:19}},layers:[{id:'s',type:'raster',source:'s'},{id:'v',type:'raster',source:'v',layout:{visibility:'none'}}]}});
 hm.on('load',()=>{showCats();window.__home=1})}
@@ -308,7 +309,7 @@ function nearMe(){if(!navigator.geolocation){$('hs').textContent='이 기기에�
   list.forEach(function(x){const e=document.createElement('div');e.className='pb';e.style.setProperty('--c',COL[x.o.c||'오름']||'#fff');e.textContent=(x.o.g==='v'?'✅ ':'△ ')+x.o.n;e.onclick=function(ev){ev.stopPropagation();pick(x.i)};mk.push(new maplibregl.Marker({element:e}).setLngLat([x.o.lon,x.o.lat]).addTo(hm));b2.extend([x.o.lon,x.o.lat]);
    const c=document.createElement('button');c.className='sc';c.textContent=(x.o.g==='v'?'✅ ':'△ ')+x.o.n+' '+(x.dist<1000?Math.round(x.dist)+'m':(x.dist/1000).toFixed(1)+'km');c.onclick=function(){pick(x.i)};hc.appendChild(c)});
   b2.extend([lo,la]);hm.fitBounds(b2,{padding:{top:130,bottom:130,left:30,right:30},maxZoom:12.5,duration:600});
- },function(){$('hs').textContent='위치를 허용하면 가까운 길을 보여드려요'},{timeout:8000})}
+ },function(e){clr();const hc=$('hcat');hc.innerHTML='';hc.classList.remove('hide');hc.classList.add('strip');const c=document.createElement('button');c.className='sc';c.textContent='⚠ 위치 권한이 꺼져 있어요 · 브라우저(앱) 설정에서 이 사이트의 위치를 허용해 주세요';hc.appendChild(c);$('ht').textContent='📍 내 주변';$('hs').textContent='위치 권한을 허용한 뒤 다시 눌러 주세요'},{timeout:10000,enableHighAccuracy:true})}
 $('hnear').onclick=nearMe;
 $('hback').onclick=showCats;
 $('hfind').onclick=()=>$('pickBtn').click();
@@ -320,7 +321,7 @@ const t=setInterval(()=>{if(window.__ready){clearInterval(t);init()}},300)})()</
 .kmapbox{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:2;background:#e8e8e4}
 .ktog{position:absolute;z-index:5;background:#1f3a2cee;color:#fff;border:2px solid #ffffff55;border-radius:10px;font:700 13px system-ui,sans-serif;padding:7px 10px;cursor:pointer}
 #hkTog{right:10px;bottom:92px}
-#dkTog{right:10px;top:10px}
+#dkTog{right:10px;bottom:110px}
 .kme{width:18px;height:18px;border-radius:50%;background:#2f7bff;border:3px solid #fff;box-shadow:0 1px 6px #000a}
 #hud,#banner,#ph{z-index:3}
 </style>
@@ -447,12 +448,14 @@ function fmt(km){let m=Math.round(km*18/5)*5;if(m<5)m=5;if(m<60)return'약 '+m+'
 function render(){if($('home')&&!$('home').classList.contains('hide'))return;const hn=$('hn').textContent||'';if(!hn){hide();return}
  const sub=$('sub').textContent||'';const st=window.__st?window.__st():null;
  let line='';
- if(st&&st.total>0){const km=st.total/1000;line='지도 표시 구간 '+km.toFixed(1)+' km · 걸음 '+fmt(km)+'(대략)'}
+ if(st&&st.mode==='rec'){const w=parseFloat(($('hd')&&$('hd').textContent)||'0')||0;line='지금까지 '+w.toFixed(2)+' km'}
+ else if(st&&st.total>0){const km=st.total/1000;line=st.isSample?('지도 코스 '+km.toFixed(1)+' km · 걸음 '+fmt(km)+'(대략)'):('내가 걸은 기록 '+km.toFixed(1)+' km')}
  else line=sub;
  s.innerHTML='<b>'+hn+'</b><button class="x">✕</button><small>'+(st&&st.total>0&&sub?sub+'<br>':'')+line+'</small>';
  s.querySelector('.x').onclick=hide;s.classList.remove('hide')}
 let tm=null;function sched(){clearTimeout(tm);tm=setTimeout(render,350)}
 new MutationObserver(sched).observe($('sub'),{childList:true,characterData:true,subtree:true});
+if($('hd'))new MutationObserver(sched).observe($('hd'),{childList:true,characterData:true,subtree:true});
 $('start').addEventListener('click',hide);
 $('backHome').addEventListener('click',hide);
 })()</script>
