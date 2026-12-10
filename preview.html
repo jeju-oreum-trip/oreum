@@ -51,21 +51,20 @@ a{color:#9fd}button:disabled{opacity:.5}
 <div id="app">
 <header style="display:flex;justify-content:space-between;align-items:center"><div>제주 걷기 지도<small id="sub">시험판</small></div><button id="backHome" style="font-size:16px;padding:10px 14px;background:#2b4a39">🗺 지도</button></header>
 <div id="sum" class="hide"></div><div id="stage"><div id="frame"><div id="map"></div><div id="banner"></div><img id="ph" alt="">
+<div id="qbar"><button class="icb" id="satB" title="위성 지도 바꾸기" aria-label="위성 지도 바꾸기">🛰</button><button class="icb" id="play" title="3D 영상 보기" aria-label="3D 영상 보기">▶</button><button class="icb" id="rec" title="영상 저장" aria-label="영상 저장">🎬</button><button class="icb" id="moreB" title="더보기 (사진·GPX·안내·출처)" aria-label="더보기">⋯</button></div>
 <div id="over"><div id="hud"><div class="n" id="hn"></div><div class="s"><span>거리 <b id="hd">0.0</b> km</span><span>고도 <b id="he">-</b> m</span><span>상승 <b id="hu">0</b> m</span><span id="ht"></span><span id="hp"></span></div><div id="bar"><i id="bi"></i></div></div><div id="ctl">
  <div id="sheet" class="hide"><div id="sh"><b>어디를 걸을까요?</b><button id="shx" class="q">✕ 닫기</button></div>
  <div id="cats"><button data-c="">전체</button><button data-c="oreum">🌋 오름</button><button data-c="olle">🚶 올레길</button><button data-c="halla">🗻 한라산<br>(둘레길·등반로)</button><button data-c="forest">🌲 숲길·마을길</button></div><input id="q" type="search" placeholder="🔍 이름 검색 (예: 새별)" autocomplete="off"><div id="tree" style="display:none"></div></div>
  <div id="wrn" class="hide" style="background:#4a2a12;color:#ffd77a;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45">⚠ 한라산 둘레길은 <b>비 오는 날과 비 온 뒤 2일간 출입 금지</b>예요. 입산은 4~9월 오후 2시, 10~3월 낮 12시까지. 가기 전에 한라산둘레길 안내(hallatrail.or.kr)를 꼭 확인하세요.</div>
  <div id="idle" style="display:grid;gap:8px">
   <div class="row big"><button class="q" id="pickBtn">🔍 길 고르기</button><button class="p" id="start">📍 걷기 시작</button></div>
-  <div class="row"><button class="q" id="satB" style="width:100%;line-height:1.35">🛰 위성 지도 바꾸기 <small>(지금: Esri)</small></button></div>
-  <div class="row"><button class="q" id="play">▶ 3D 영상 보기</button><button class="q" id="rec">🎬 영상 저장</button></div>
   <button class="q hide" id="sample">샘플 경로로 돌아가기</button>
-  <button id="moreB" class="lnk">⋯ 더보기 (사진·GPX·안내·출처)</button>
   <div id="more" class="hide" style="display:none;gap:8px"><div id="onote" style="font-size:12.5px;text-align:center;line-height:1.5;color:#ffd77a"></div><div class="row"><label class="b">📷 사진 넣기<input id="pick" type="file" accept="image/*" multiple hidden></label><label class="b">📂 GPX 불러오기<input id="gpx" type="file" accept=".gpx,application/gpx+xml,text/xml" hidden></label></div>
   <div id="gnote">✅ 루트 확인됨 · △ 추정 루트(틀릴 수 있음) · 🗺 지도만=루트 자료 없음 · 📍 위치 추가 필요=GPS 기록만 가능</div><div style="text-align:center;font-size:11px;opacity:.55">경로 © OpenStreetMap contributors (ODbL) · 위성 Esri · VWorld(국토교통부) · 고도 AWS Terrain</div><div style="text-align:center;font-size:12px;color:#ffd77a;margin-top:4px">⚠ 경로는 영상 연출용이에요. 등산 안내가 아니니 실제 산행은 안내판·탐방로를 따르세요. 오름 목록: 제주특별자치도 오름현황(공공데이터) · 오름 위치 보정: 제주 오름90·서귀포 오름68·VWorld 지번(공공데이터) · 숲길·마을길 위치: 제주관광공사 마을관광지(2022)·제주도 무장애여행정보(2020), 공공데이터포털 · 한라산둘레길8곳 원본 선형: 산림청(공공데이터포털), 시험림길은 통제 중 · 하영올레1·2·3 원본 선형: 서귀포시(공공데이터포털) · 한라산 등반로(영실·어리목·어승생악) 원본 선형: 국립공원공단 탐방로 공간데이터 2017(공공데이터포털)</div></div>
  </div>
- <div id="live" class="hide" style="display:grid;gap:8px">
-  <div class="row"><label class="b">📷 지금 사진<input id="snap" type="file" accept="image/*" capture="environment" hidden></label><button class="r" id="stop">■ 끝내기</button></div><button class="q" id="pauseB" style="width:100%">⏸ 일시정지</button>
+ <div id="live" class="hide">
+  <div id="armB">한 번 더 누르면 끝나요</div>
+  <label class="icb" title="사진 찍기" aria-label="사진 찍기">📷<input id="snap" type="file" accept="image/*" capture="environment" hidden></label><button class="icb" id="pauseB" title="일시정지" aria-label="일시정지">⏸</button><button class="icb red" id="stop" title="끝내기" aria-label="끝내기">■</button>
  </div>
  <div id="msg"></div></div></div></div></div>
 </div>
@@ -184,7 +183,7 @@ const KEY='oreumRec1';
 async function wake(){try{if('wakeLock'in navigator)wl=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mode==='rec')wake()});
 function banner(t){const b=$('banner');b.textContent=t;b.style.display='block';setTimeout(()=>b.style.display='none',6000);}
-function setMode(m){mode=m;$('idle').classList.toggle('hide',m!=='idle');$('live').classList.toggle('hide',m!=='rec');$('idle').style.display=m==='idle'?'grid':'none';$('live').style.display=m==='rec'?'grid':'none';}
+function setMode(m){mode=m;$('idle').classList.toggle('hide',m!=='idle');$('live').classList.toggle('hide',m!=='rec');$('idle').style.display=m==='idle'?'grid':'none';$('live').style.display=m==='rec'?'flex':'none';const qb=$('qbar');if(qb)qb.style.display=m==='idle'?'flex':'none';}
 function onPos(pos){if(paused)return;const c=pos.coords,p=[c.longitude,c.latitude];lastRaw=p;
  map.getSource('me').setData({type:'FeatureCollection',features:[{type:'Feature',geometry:{type:'Point',coordinates:p}}]});
  if(c.accuracy>30){msg('GPS 신호 약함 (±'+Math.round(c.accuracy)+'m) · 하늘이 보이는 곳으로');return;}
@@ -201,11 +200,11 @@ function onErr(e){msg(e.code===1?'위치 권한을 허용해 주세요 (주소�
 $('start').onclick=async()=>{if(closedTrail()){return;}if(!navigator.geolocation){msg('이 기기는 GPS를 지원하지 않아요');return;}
  stop();photos=[];const _o=OREUMS[cur];setTrack(_o.parcel?[[0,0],[0,0]]:makeSample(_o),true);$('sub').textContent='기록 중…';pts=[];alts=[];summit=false;setMode('rec');
  map.getSource('route').setData({type:'Feature',geometry:{type:'LineString',coordinates:[[0,0],[0,0]]}});$('hd').textContent='0.00';$('hu').textContent='0';$('he').textContent='-';$('hp').textContent='';
- await wake();paused=false;pauseT=0;$('pauseB').textContent='⏸ 일시정지';t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0-pauseT-(paused?Date.now()-pauseStart:0))/1000);$('ht').innerHTML='시간 <b>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</b>'},1000);
+ await wake();paused=false;pauseT=0;$('pauseB').textContent='⏸';t0=Date.now();tick=setInterval(()=>{const s=Math.floor((Date.now()-t0-pauseT-(paused?Date.now()-pauseStart:0))/1000);$('ht').innerHTML='시간 <b>'+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+'</b>'},1000);
  watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});msg((_o.parcel?'📌 지번 중심은 목적지가 아니에요. 정상 알림 없이 GPS만 기록해요. ':'')+'GPS 찾는 중… 화면을 켜 두세요');};
-$('pauseB').onclick=()=>{if(mode!=='rec')return;paused=!paused;if(paused){pauseStart=Date.now();$('pauseB').textContent='▶ 계속 걷기';msg('일시정지 중이에요')}else{pauseT+=Date.now()-pauseStart;$('pauseB').textContent='⏸ 일시정지';msg('다시 기록해요')}};
+$('pauseB').onclick=()=>{if(mode!=='rec')return;paused=!paused;if(paused){pauseStart=Date.now();$('pauseB').textContent='▶';msg('일시정지 중이에요')}else{pauseT+=Date.now()-pauseStart;$('pauseB').textContent='⏸';msg('다시 기록해요')}};
 $('snap').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);snapPts.push({f,d});e.target.value='';msg('사진 저장됨 📷 ('+snapPts.length+'장)');};
-$('stop').onclick=async()=>{const bb=$('stop');if(bb.dataset.arm!=='1'){bb.dataset.arm='1';const oldT=bb.textContent;bb.textContent='❗ 정말 끝낼까요? 한 번 더';setTimeout(()=>{if(bb.dataset.arm==='1'){bb.dataset.arm='';bb.textContent=oldT}},8000);return}bb.dataset.arm='';bb.textContent='■ 끝내기';paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
+$('stop').onclick=async()=>{const bb=$('stop'),ab=$('armB');if(bb.dataset.arm!=='1'){bb.dataset.arm='1';bb.textContent='❗';if(ab)ab.style.display='block';setTimeout(()=>{if(bb.dataset.arm==='1'){bb.dataset.arm='';bb.textContent='■';if(ab)ab.style.display='none'}},8000);return}bb.dataset.arm='';bb.textContent='■';if(ab)ab.style.display='none';paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
  map.getSource('me').setData({type:'FeatureCollection',features:[]});setMode('idle');
  const r=pts.length>=3&&resample(pts);
  if(!r){msg('기록이 너무 짧아요. 조금 더 걸은 뒤 끝내 주세요 (샘플 경로로 돌아갑니다)');snapPts=[];setOreum(cur);return;}
@@ -252,7 +251,7 @@ let satP='esri';window.__sat=()=>satP;
 function setSat(p){satP=p;
  try{map.setLayoutProperty('sat','visibility',p==='esri'?'visible':'none');map.setLayoutProperty('vw','visibility',p==='vw'?'visible':'none')}catch(e){}
  if(window.__hm)try{__hm.setLayoutProperty('s','visibility',p==='esri'?'visible':'none');__hm.setLayoutProperty('v','visibility',p==='vw'?'visible':'none')}catch(e){}
- const b=document.getElementById('satB');if(b)b.innerHTML='🛰 위성 지도 바꾸기 <small>(지금: '+(p==='vw'?'VWorld·더 정밀':'Esri')+')</small>';}
+ const b=document.getElementById('satB');if(b)b.textContent='🛰';b.title='위성 지도 바꾸기 (지금: '+(p==='vw'?'VWorld·더 정밀':'Esri')+')';}
 window.__setSat=setSat;
 window.__st=()=>({mode,pts:pts.length,summit,isSample,total:Math.round(total),photos:photos.length});
 </script><script>(function(){const $=i=>document.getElementById(i);$('satB').onclick=()=>{window.__setSat(window.__sat()==='esri'?'vw':'esri')};$('pickBtn').onclick=()=>{$('sheet').classList.remove('hide');$('q').value='';$('q').dispatchEvent(new Event('input'));$('tree').style.display='block'};$('shx').onclick=()=>$('sheet').classList.add('hide');$('tree').addEventListener('click',e=>{if(e.target.closest('.ob'))setTimeout(()=>$('sheet').classList.add('hide'),0)});$('moreB').onclick=()=>$('more').classList.toggle('on')})()</script><script>(function(){const o0=window.setOreum,$=i=>document.getElementById(i);let hm,cat=null,mk=[],selectedRegion=null;
@@ -462,7 +461,7 @@ $('backHome').addEventListener('click',hide);
 
 <style>
 #over{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:6px;background:linear-gradient(transparent,rgba(0,0,0,.55) 26%,rgba(0,0,0,.88));padding:46px 0 calc(22px + env(safe-area-inset-bottom));pointer-events:none}
-#over button,#over label.b{pointer-events:auto}
+#over button,#over label{pointer-events:auto}
 #ctl{position:static;background:none;padding:0 10px;display:grid;gap:6px}
 #ctl button,#ctl label.b{font-size:14px;padding:8px 6px;border-radius:10px;line-height:1.25}
 #ctl .big button{font-size:16px;padding:10px 6px}
@@ -476,5 +475,14 @@ $('backHome').addEventListener('click',hide);
 #msg{text-shadow:0 1px 4px #000}
 #moreB.lnk{font-size:12.5px;padding:4px}
 #gnote{font-size:11px}
+.icb{width:56px;height:56px;min-width:56px;border-radius:50%;background:#1f3a2cee;color:#fff;border:2px solid #ffffff66;font-size:24px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px #0008;cursor:pointer}
+#ctl .icb{font-size:24px;padding:0}
+#live{display:flex;gap:14px;justify-content:flex-end;align-items:center;padding:6px 12px 2px;position:relative}
+#live .icb.red{background:#d53b2e;border-color:#ff9d8a}
+#stop{font-size:20px}
+#armB{position:absolute;right:12px;bottom:74px;background:#d53b2e;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;font-weight:800;display:none;white-space:nowrap;box-shadow:0 2px 8px #0009;z-index:6}
+#qbar{position:absolute;right:10px;top:34%;z-index:5;display:flex;flex-direction:column;gap:10px}
+#qbar .icb{width:50px;height:50px;min-width:50px;font-size:20px}
+#qbar .icb:disabled{opacity:.45}
 </style>
 </body></html>
