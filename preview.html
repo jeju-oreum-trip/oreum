@@ -205,7 +205,7 @@ $('start').onclick=async()=>{if(closedTrail()){return;}if(!navigator.geolocation
  watchId=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:2000,timeout:20000});msg((_o.parcel?'📌 지번 중심은 목적지가 아니에요. 정상 알림 없이 GPS만 기록해요. ':'')+'GPS 찾는 중… 화면을 켜 두세요');};
 $('pauseB').onclick=()=>{if(mode!=='rec')return;paused=!paused;if(paused){pauseStart=Date.now();$('pauseB').textContent='▶ 계속 걷기';msg('일시정지 중이에요')}else{pauseT+=Date.now()-pauseStart;$('pauseB').textContent='⏸ 일시정지';msg('다시 기록해요')}};
 $('snap').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);snapPts.push({f,d});e.target.value='';msg('사진 저장됨 📷 ('+snapPts.length+'장)');};
-$('stop').onclick=async()=>{const bb=$('stop');if(bb.dataset.arm!=='1'){bb.dataset.arm='1';const oldT=bb.textContent;bb.textContent='❗ 정말 끝낼까요? 한 번 더';setTimeout(()=>{if(bb.dataset.arm==='1'){bb.dataset.arm='';bb.textContent=oldT}},4000);return}bb.dataset.arm='';bb.textContent='■ 끝내기';paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
+$('stop').onclick=async()=>{const bb=$('stop');if(bb.dataset.arm!=='1'){bb.dataset.arm='1';const oldT=bb.textContent;bb.textContent='❗ 정말 끝낼까요? 한 번 더';setTimeout(()=>{if(bb.dataset.arm==='1'){bb.dataset.arm='';bb.textContent=oldT}},8000);return}bb.dataset.arm='';bb.textContent='■ 끝내기';paused=false;navigator.geolocation.clearWatch(watchId);clearInterval(tick);try{wl&&wl.release()}catch(e){}
  map.getSource('me').setData({type:'FeatureCollection',features:[]});setMode('idle');
  const r=pts.length>=3&&resample(pts);
  if(!r){msg('기록이 너무 짧아요. 조금 더 걸은 뒤 끝내 주세요 (샘플 경로로 돌아갑니다)');snapPts=[];setOreum(cur);return;}
